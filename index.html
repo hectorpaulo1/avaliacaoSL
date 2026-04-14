@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avaliação de Squad Leaders — FCx Labs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body,div,p,span,label,input,textarea,select,button{font-family:'Barlow',sans-serif}
+body{background:#f0f0f0;min-height:100vh;padding:24px 12px 60px}
+:root{
+  --fc-red:#CF1030;--fc-red-d:#B80D29;--fc-red-l:#FEF2F4;
+  --fc-green:#62BF1B;--fc-green-l:#F4FBE8;
+  --fc-black:#272525;--fc-gray:#636363;--fc-gl:#E6E7E8;--fc-g50:#FAFAFA;--fc-g100:#F5F5F5;
+  --fc-yellow:#F59E0B;--fc-yellow-l:#FFFBEB;
+}
+.app{max-width:780px;margin:0 auto;padding:24px 24px 40px;background:#fff;border-radius:12px;box-shadow:0 2px 16px rgba(39,37,37,.10)}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:14px;border-bottom:3px solid var(--fc-red);margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.topbar-brand{font-size:13px;color:var(--fc-gray);font-weight:500}
+.topbar-title h1{font-size:22px;font-weight:800;color:var(--fc-black);line-height:1.1}
+.topbar-title p{font-size:13px;color:var(--fc-gray);margin-top:2px}
+.nav-tabs{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--fc-gl);flex-wrap:wrap}
+.nav-tab{padding:8px 16px;font-size:13px;font-weight:600;color:var(--fc-gray);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:'Barlow',sans-serif;white-space:nowrap}
+.nav-tab.active{color:var(--fc-red);border-bottom-color:var(--fc-red)}
+.nav-tab:hover:not(.active){color:var(--fc-black)}
+.panel{display:none}
+.panel.active{display:block}
+.form-row{margin-bottom:18px}
+.form-row label{display:block;font-size:12px;font-weight:700;color:var(--fc-gray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.form-row input[type=text]{width:100%;padding:9px 12px;border:1px solid var(--fc-gl);border-radius:6px;font-size:14px;color:var(--fc-black);background:#fff;font-family:'Barlow',sans-serif}
+.form-row input[type=text]:focus{outline:none;border-color:var(--fc-red)}
+.form-row-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.block-card{border:1px solid var(--fc-gl);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.block-head{background:var(--fc-black);padding:10px 14px}
+.blabel{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fc-green)}
+.block-head h3{font-size:14px;font-weight:700;color:#fff;margin-top:2px}
+.block-body{padding:14px 16px;background:#fff}
+.block-sub{font-size:11px;color:var(--fc-gray);margin-bottom:12px;line-height:1.5}
+.q-group{margin-bottom:14px}
+.q-group-label{font-size:11px;font-weight:700;color:var(--fc-red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px}
+.q-item{margin-bottom:10px;padding:10px 12px;background:var(--fc-g50);border-left:3px solid var(--fc-gl);border-radius:0 5px 5px 0}
+.q-item p{font-size:13px;color:var(--fc-black);line-height:1.45;margin-bottom:6px}
+.q-item textarea{width:100%;padding:7px 10px;border:1px solid var(--fc-gl);border-radius:5px;font-size:13px;color:var(--fc-black);background:#fff;resize:vertical;min-height:52px;font-family:'Barlow',sans-serif}
+.q-item textarea:focus{outline:none;border-color:var(--fc-red)}
+.verdict-section{margin-top:20px}
+.verdict-title{font-size:13px;font-weight:700;color:var(--fc-black);margin-bottom:6px}
+.verdict-box{background:var(--fc-red);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.vb-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:rgba(255,255,255,.65);margin-bottom:6px}
+.vb-q{font-size:13px;font-weight:500;color:#fff;font-style:italic;line-height:1.5}
+.verdict-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.verdict-opt{border:1px solid var(--fc-gl);border-radius:8px;padding:12px 10px;cursor:pointer;background:#fff;text-align:center;transition:border-color .15s,background .15s}
+.verdict-opt.sel-dev{border-color:var(--fc-green);background:var(--fc-green-l)}
+.verdict-opt.sel-inc{border-color:var(--fc-yellow);background:var(--fc-yellow-l)}
+.verdict-opt.sel-des{border-color:var(--fc-red);background:var(--fc-red-l)}
+.vo-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 6px;font-size:13px;font-weight:900;color:#fff}
+.vo-dev{background:var(--fc-green)}.vo-inc{background:var(--fc-yellow)}.vo-des{background:var(--fc-red)}
+.vo-label{font-size:12px;font-weight:700}
+.vo-desc{font-size:11px;color:var(--fc-gray);margin-top:3px;line-height:1.3}
+.sel-dev .vo-label{color:#3A7A0A}.sel-inc .vo-label{color:#92610A}.sel-des .vo-label{color:var(--fc-red-d)}
+.verdict-just label{display:block;font-size:12px;font-weight:700;color:var(--fc-gray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.verdict-just textarea{width:100%;padding:9px 12px;border:1px solid var(--fc-gl);border-radius:6px;font-size:13px;color:var(--fc-black);background:#fff;resize:vertical;min-height:70px;font-family:'Barlow',sans-serif}
+.verdict-just textarea:focus{outline:none;border-color:var(--fc-red)}
+.btn-row{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btn-primary{padding:10px 22px;background:var(--fc-red);color:#fff;border:none;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Barlow',sans-serif}
+.btn-primary:hover{background:var(--fc-red-d)}
+.btn-secondary{padding:10px 22px;background:#fff;color:var(--fc-black);border:1px solid var(--fc-gl);border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;font-family:'Barlow',sans-serif}
+.btn-secondary:hover{background:var(--fc-g100)}
+.btn-ghost{padding:9px 16px;background:none;color:var(--fc-gray);border:1px solid var(--fc-gl);border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Barlow',sans-serif;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn-ghost:hover{background:var(--fc-g50);color:var(--fc-black)}
+.btn-ghost svg{width:14px;height:14px;flex-shrink:0}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--fc-black);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap;transition:transform .3s ease;z-index:9999}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.list-empty{text-align:center;padding:40px 20px;color:var(--fc-gray);font-size:14px}
+.list-empty p{margin-top:8px;font-size:13px}
+.rec-card{border:1px solid var(--fc-gl);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff;cursor:pointer;transition:border-color .15s}
+.rec-card:hover{border-color:var(--fc-red)}
+.rec-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.rc-names{flex:1;min-width:0}
+.rc-gsl{font-size:11px;color:var(--fc-gray);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.rc-sl{font-size:15px;font-weight:700;color:var(--fc-black);margin-top:2px}
+.rc-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;flex-shrink:0;margin-left:8px}
+.rc-badge.dev{background:var(--fc-green-l);color:#3A7A0A;border:1px solid var(--fc-green)}
+.rc-badge.inc{background:var(--fc-yellow-l);color:#92610A;border:1px solid var(--fc-yellow)}
+.rc-badge.des{background:var(--fc-red-l);color:var(--fc-red-d);border:1px solid var(--fc-red)}
+.rc-badge.pen{background:var(--fc-g100);color:var(--fc-gray);border:1px solid var(--fc-gl)}
+.rc-meta{font-size:12px;color:var(--fc-gray)}
+.rc-del{margin-left:8px;background:none;border:none;color:var(--fc-gray);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:4px;flex-shrink:0}
+.rc-del:hover{background:var(--fc-red-l);color:var(--fc-red)}
+.summary-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.sc{background:var(--fc-g50);border:1px solid var(--fc-gl);border-radius:8px;padding:12px;text-align:center}
+.sc .sc-n{font-size:26px;font-weight:800;color:var(--fc-black)}
+.sc .sc-l{font-size:11px;color:var(--fc-gray);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+.sc.dev .sc-n{color:#3A7A0A}.sc.inc .sc-n{color:#92610A}.sc.des .sc-n{color:var(--fc-red)}
+.detail-panel{background:var(--fc-g50);border:1px solid var(--fc-gl);border-radius:10px;padding:16px;margin-top:16px}
+.dp-close{float:right;background:none;border:none;font-size:18px;cursor:pointer;color:var(--fc-gray)}
+.dp-gsl{font-size:11px;color:var(--fc-gray);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.dp-sl{font-size:18px;font-weight:800;color:var(--fc-black);margin-bottom:12px}
+.dp-section{margin-bottom:14px}
+.dp-section-label{font-size:11px;font-weight:700;color:var(--fc-red);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.dp-qa{margin-bottom:8px;padding:8px 10px;background:#fff;border-left:3px solid var(--fc-gl);border-radius:0 5px 5px 0}
+.dp-qa p{font-size:12px;color:var(--fc-gray);margin-bottom:3px}
+.dp-qa span{font-size:13px;color:var(--fc-black)}
+.dp-verdict{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:700;margin-bottom:8px}
+.dp-verdict.dev{background:var(--fc-green-l);color:#3A7A0A;border:1px solid var(--fc-green)}
+.dp-verdict.inc{background:var(--fc-yellow-l);color:#92610A;border:1px solid var(--fc-yellow)}
+.dp-verdict.des{background:var(--fc-red-l);color:var(--fc-red-d);border:1px solid var(--fc-red)}
+.share-block{border:1px solid var(--fc-gl);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.share-block-head{background:var(--fc-black);padding:10px 14px}
+.share-block-head .sblabel{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--fc-green)}
+.share-block-head h3{font-size:14px;font-weight:700;color:#fff;margin-top:2px}
+.share-block-body{padding:14px 16px;background:#fff}
+.share-block-body p{font-size:13px;color:var(--fc-gray);margin-bottom:12px;line-height:1.5}
+@media(max-width:600px){
+  .form-row-grid{grid-template-columns:1fr}
+  .verdict-opts{grid-template-columns:1fr}
+  .summary-counts{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<div class="app">
+
+  <div class="topbar">
+    <div class="topbar-title">
+      <h1>Avaliação de Squad Leaders</h1>
+      <p>Fase 1 — Percepção individual dos Group Squad Leaders</p>
+    </div>
+    <div class="topbar-brand">FCx Labs · 2025</div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPanel('form')">Nova avaliação</button>
+    <button class="nav-tab" onclick="showPanel('list')">Avaliações salvas <span id="badge-count" style="background:var(--fc-red);color:#fff;border-radius:10px;padding:1px 7px;font-size:11px;margin-left:4px;display:none"></span></button>
+    <button class="nav-tab" onclick="showPanel('summary')">Resumo</button>
+    <button class="nav-tab" onclick="showPanel('share')">Exportar / PDF</button>
+  </div>
+
+  <!-- FORMULÁRIO -->
+  <div class="panel active" id="panel-form">
+    <div class="form-row-grid">
+      <div class="form-row">
+        <label>Seu nome (GSL avaliador)</label>
+        <input type="text" id="gsl-name" placeholder="Ex: Carlos Menezes">
+      </div>
+      <div class="form-row">
+        <label>Squad Leader avaliado</label>
+        <input type="text" id="sl-name" placeholder="Ex: Ana Souza">
+      </div>
+    </div>
+
+    <div class="block-card">
+      <div class="block-head">
+        <div class="blabel">Bloco A</div>
+        <h3>Dimensão técnica — domínio do papel</h3>
+      </div>
+      <div class="block-body">
+        <p class="block-sub">O SL é guardião do processo ágil e elo negócio-produto-tecnologia. Ele não é Tech Lead, Arquiteto ou PO.</p>
+        <div class="q-group">
+          <div class="q-group-label">Processo ágil e fluxo de trabalho</div>
+          <div class="q-item"><p>O SL facilita os rituais ágeis (Daily, Planning, Review, Retro) com consistência e qualidade?</p><textarea id="q_a1" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Ele remove impedimentos ativamente ou acumula bloqueios sem agir?</p><textarea id="q_a2" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Ele garante o fluxo de trabalho da squad ou opera de forma reativa?</p><textarea id="q_a3" placeholder="Sua observação..."></textarea></div>
+        </div>
+        <div class="q-group">
+          <div class="q-group-label">Comunicação e alinhamento</div>
+          <div class="q-item"><p>O SL comunica status e necessidades aos stakeholders com clareza e regularidade?</p><textarea id="q_a4" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Ele gera alinhamento com você (GSL) de forma proativa ou só quando cobrado?</p><textarea id="q_a5" placeholder="Sua observação..."></textarea></div>
+        </div>
+        <div class="q-group">
+          <div class="q-group-label">Métricas e limites do papel</div>
+          <div class="q-item"><p>Ele analisa métricas de performance do squad e toma decisões baseadas em dados?</p><textarea id="q_a6" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Ele evita centralizar decisões técnicas (do TL) e respeita o papel do PO?</p><textarea id="q_a7" placeholder="Sua observação..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="block-card">
+      <div class="block-head">
+        <div class="blabel">Bloco B</div>
+        <h3>Dimensão comportamental — liderança e postura</h3>
+      </div>
+      <div class="block-body">
+        <p class="block-sub">O SL é liderança servidora, mediador e desenvolvedor de pessoas.</p>
+        <div class="q-group">
+          <div class="q-group-label">Relacionamento com o time</div>
+          <div class="q-item"><p>Como ele se relaciona com a squad? Gera confiança e colaboração ou tensão?</p><textarea id="q_b1" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Ele realiza 1:1 e acompanhamento individual (PDI) de forma genuína?</p><textarea id="q_b2" placeholder="Sua observação..."></textarea></div>
+        </div>
+        <div class="q-group">
+          <div class="q-group-label">Postura frente à adversidade</div>
+          <div class="q-item"><p>Diante de problemas, ele busca solução de forma autônoma ou paralisa e escala tudo?</p><textarea id="q_b3" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Quando erra, como reage? Tem autocrítica saudável e aprende com os erros?</p><textarea id="q_b4" placeholder="Sua observação..."></textarea></div>
+        </div>
+        <div class="q-group">
+          <div class="q-group-label">Abertura para desenvolvimento</div>
+          <div class="q-item"><p>Ele tem consciência das próprias lacunas e aceita/aplica feedback?</p><textarea id="q_b5" placeholder="Sua observação..."></textarea></div>
+          <div class="q-item"><p>Há evidências de evolução ao longo do tempo, mesmo que parcial?</p><textarea id="q_b6" placeholder="Sua observação..."></textarea></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="verdict-section">
+      <div class="verdict-title">Pergunta de síntese</div>
+      <div class="verdict-box">
+        <div class="vb-label">A questão central</div>
+        <div class="vb-q">"Na sua visão, esse Squad Leader tem os elementos fundamentais para se desenvolver com investimento estruturado em 3 meses, ou as lacunas são de natureza que dificilmente um programa de formação vai resolver?"</div>
+      </div>
+      <div class="verdict-opts">
+        <div class="verdict-opt" onclick="selectVerdict('dev',this)">
+          <div class="vo-icon vo-dev">&#10003;</div>
+          <div class="vo-label">Desenvolver</div>
+          <div class="vo-desc">Acredito no potencial, vale o investimento</div>
+        </div>
+        <div class="verdict-opt" onclick="selectVerdict('inc',this)">
+          <div class="vo-icon vo-inc">?</div>
+          <div class="vo-label">Incerto</div>
+          <div class="vo-desc">Vejo sinais positivos, mas tenho dúvidas reais</div>
+        </div>
+        <div class="verdict-opt" onclick="selectVerdict('des',this)">
+          <div class="vo-icon vo-des">&#10005;</div>
+          <div class="vo-label">Desvincular</div>
+          <div class="vo-desc">Lacunas estruturais ou comportamentais demais</div>
+        </div>
+      </div>
+      <div class="verdict-just">
+        <label>Justificativa para a posição escolhida</label>
+        <textarea id="verdict-just" placeholder="Descreva os principais fatores que embasam sua conclusão..."></textarea>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="clearForm()">Limpar</button>
+      <button class="btn-primary" onclick="saveRecord()">Salvar avaliação</button>
+    </div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="panel" id="panel-list">
+    <div id="list-content"></div>
+  </div>
+
+  <!-- RESUMO -->
+  <div class="panel" id="panel-summary">
+    <div id="summary-content"></div>
+  </div>
+
+  <!-- EXPORTAR / PDF -->
+  <div class="panel" id="panel-share">
+
+    <p style="font-size:13px;color:var(--fc-gray);line-height:1.6;margin-bottom:20px">
+      Os dados ficam no <strong>localStorage</strong> de cada navegador. Use o fluxo abaixo para consolidar as respostas de todos os GSLs antes de gerar o relatório para a sessão de calibração.
+    </p>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px">
+      <div style="border:1px solid var(--fc-gl);border-radius:10px;padding:14px;background:var(--fc-g50)">
+        <div style="width:26px;height:26px;background:var(--fc-red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:8px">1</div>
+        <div style="font-size:13px;font-weight:700;color:var(--fc-black);margin-bottom:4px">Cada GSL exporta</div>
+        <div style="font-size:12px;color:var(--fc-gray);line-height:1.4">Preenche o formulário e baixa o JSON com suas avaliações</div>
+      </div>
+      <div style="border:1px solid var(--fc-gl);border-radius:10px;padding:14px;background:var(--fc-g50)">
+        <div style="width:26px;height:26px;background:var(--fc-red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:8px">2</div>
+        <div style="font-size:13px;font-weight:700;color:var(--fc-black);margin-bottom:4px">Consolidador importa</div>
+        <div style="font-size:12px;color:var(--fc-gray);line-height:1.4">Uma pessoa importa todos os JSONs — os dados se somam, duplicatas ignoradas</div>
+      </div>
+      <div style="border:1px solid var(--fc-gl);border-radius:10px;padding:14px;background:var(--fc-g50)">
+        <div style="width:26px;height:26px;background:var(--fc-red);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin-bottom:8px">3</div>
+        <div style="font-size:13px;font-weight:700;color:var(--fc-black);margin-bottom:4px">Gera o PDF</div>
+        <div style="font-size:12px;color:var(--fc-gray);line-height:1.4">Relatório consolidado para levar à sessão de calibração em grupo</div>
+      </div>
+    </div>
+
+    <div class="share-block">
+      <div class="share-block-head">
+        <div class="sblabel">Exportar dados</div>
+        <h3>Baixar minhas avaliações (JSON)</h3>
+      </div>
+      <div class="share-block-body">
+        <p>Exporta todas as avaliações salvas neste navegador como arquivo <strong>.json</strong>. Envie para o consolidador da equipe.</p>
+        <button class="btn-ghost" onclick="exportJSON()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M3 13h10"/></svg>
+          Exportar JSON
+        </button>
+      </div>
+    </div>
+
+    <div class="share-block">
+      <div class="share-block-head">
+        <div class="sblabel">Importar dados</div>
+        <h3>Consolidar avaliações de outros GSLs</h3>
+      </div>
+      <div class="share-block-body">
+        <p>Importa um JSON exportado por outro GSL. Os registros são <strong>adicionados</strong> aos existentes — IDs duplicados são ignorados automaticamente. Pode importar múltiplos arquivos sequencialmente.</p>
+        <label class="btn-ghost" style="cursor:pointer">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V4m-3 3 3-3 3 3M3 13h10"/></svg>
+          Importar JSON
+          <input type="file" accept=".json" id="import-file" style="display:none" onchange="importJSON(this)">
+        </label>
+        <span id="import-status" style="font-size:12px;color:var(--fc-green);margin-left:10px;font-weight:600;display:none"></span>
+      </div>
+    </div>
+
+    <div class="share-block">
+      <div class="share-block-head">
+        <div class="sblabel">Relatório para calibração</div>
+        <h3>Gerar relatório PDF</h3>
+      </div>
+      <div class="share-block-body">
+        <p>Abre uma janela de impressão com o relatório completo de todas as avaliações consolidadas. No diálogo de impressão do navegador, selecione <strong>"Salvar como PDF"</strong> como destino.</p>
+        <button class="btn-ghost" onclick="generatePDF()">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="1" width="12" height="14" rx="1"/><path d="M5 5h6M5 8h6M5 11h4"/></svg>
+          Gerar relatório PDF
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const STORE_KEY='fcx_sl_av3';
+let selectedVerdict=null,editingId=null;
+const QAL=['Facilita rituais ágeis com qualidade?','Remove impedimentos ativamente?','Garante fluxo de trabalho?','Comunica status aos stakeholders?','Alinhamento proativo com GSL?','Analisa métricas, decide por dados?','Respeita limites do papel (TL/PO)?'];
+const QBL=['Relacionamento com a squad?','Realiza 1:1 e PDI genuinamente?','Postura autônoma frente a problemas?','Autocrítica saudável ao errar?','Consciência de lacunas, aplica feedback?','Evidências de evolução ao longo do tempo?'];
+const VT={dev:'Desenvolver',inc:'Incerto',des:'Desvincular'};
+const VC={dev:'dev',inc:'inc',des:'des'};
+const VBG={dev:'#F4FBE8',inc:'#FFFBEB',des:'#FEF2F4'};
+const VBR={dev:'#62BF1B',inc:'#F59E0B',des:'#CF1030'};
+const VTXT={dev:'#3A7A0A',inc:'#92610A',des:'#B80D29'};
+
+function lr(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]');}catch(e){return[];}}
+function sr(r){localStorage.setItem(STORE_KEY,JSON.stringify(r));}
+
+function showPanel(n){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  [{form:0,list:1,summary:2,share:3}][0][n]!==undefined&&document.querySelectorAll('.nav-tab')[[{form:0,list:1,summary:2,share:3}][0][n]].classList.add('active');
+  if(n==='list')renderList();
+  if(n==='summary')renderSummary();
+}
+
+function selectVerdict(v,el){
+  selectedVerdict=v;
+  document.querySelectorAll('.verdict-opt').forEach(o=>o.classList.remove('sel-dev','sel-inc','sel-des'));
+  el.classList.add('sel-'+v);
+}
+
+function toast(msg,d=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),d);}
+function gv(id){return(document.getElementById(id).value||'').trim();}
+
+function saveRecord(){
+  const gsl=gv('gsl-name'),sl=gv('sl-name');
+  if(!gsl||!sl){toast('Preencha o nome do GSL e do Squad Leader');return;}
+  const rec={
+    id:editingId||Date.now().toString(),
+    savedAt:new Date().toLocaleString('pt-BR'),
+    gsl,sl,verdict:selectedVerdict,verdictJust:gv('verdict-just'),
+    qa:{a1:gv('q_a1'),a2:gv('q_a2'),a3:gv('q_a3'),a4:gv('q_a4'),a5:gv('q_a5'),a6:gv('q_a6'),a7:gv('q_a7')},
+    qb:{b1:gv('q_b1'),b2:gv('q_b2'),b3:gv('q_b3'),b4:gv('q_b4'),b5:gv('q_b5'),b6:gv('q_b6')}
+  };
+  const recs=lr();
+  if(editingId){const i=recs.findIndex(r=>r.id===editingId);if(i>=0)recs[i]=rec;else recs.push(rec);editingId=null;}
+  else recs.push(rec);
+  sr(recs);badge(recs.length);toast('Avaliação salva!');clearForm();
+}
+
+function clearForm(){
+  ['gsl-name','sl-name','verdict-just','q_a1','q_a2','q_a3','q_a4','q_a5','q_a6','q_a7','q_b1','q_b2','q_b3','q_b4','q_b5','q_b6'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  document.querySelectorAll('.verdict-opt').forEach(o=>o.classList.remove('sel-dev','sel-inc','sel-des'));
+  selectedVerdict=null;editingId=null;
+}
+
+function badge(n){const b=document.getElementById('badge-count');if(n>0){b.textContent=n;b.style.display='inline';}else b.style.display='none';}
+
+function renderList(){
+  const recs=lr();badge(recs.length);
+  const el=document.getElementById('list-content');
+  if(!recs.length){el.innerHTML='<div class="list-empty"><b style="font-size:15px">Nenhuma avaliação salva ainda</b><p>Preencha o formulário e clique em Salvar avaliação.</p></div>';return;}
+  let h=`<div style="font-size:13px;color:var(--fc-gray);margin-bottom:14px">${recs.length} avaliação${recs.length>1?'s':''} salva${recs.length>1?'s':''}</div>`;
+  recs.slice().reverse().forEach(r=>{
+    const vc=VC[r.verdict]||'pen',vt=VT[r.verdict]||'Pendente';
+    h+=`<div class="rec-card" onclick="showDetail('${r.id}')"><div class="rec-card-top"><div class="rc-names"><div class="rc-gsl">GSL: ${e(r.gsl)}</div><div class="rc-sl">${e(r.sl)}</div></div><span class="rc-badge ${vc}">${vt}</span><button class="rc-del" onclick="event.stopPropagation();del('${r.id}')" title="Remover">&#215;</button></div><div class="rc-meta">Salvo em ${r.savedAt}</div></div>`;
+  });
+  h+='<div id="detail-area"></div>';
+  el.innerHTML=h;
+}
+
+function showDetail(id){
+  const r=lr().find(x=>x.id===id);if(!r)return;
+  const vc=VC[r.verdict]||'pen',vt=VT[r.verdict]||'Pendente';
+  let qa='',qb='';
+  ['a1','a2','a3','a4','a5','a6','a7'].forEach((k,i)=>{if(r.qa[k])qa+=`<div class="dp-qa"><p>${QAL[i]}</p><span>${e(r.qa[k])}</span></div>`;});
+  ['b1','b2','b3','b4','b5','b6'].forEach((k,i)=>{if(r.qb[k])qb+=`<div class="dp-qa"><p>${QBL[i]}</p><span>${e(r.qb[k])}</span></div>`;});
+  const d=document.getElementById('detail-area');
+  d.innerHTML=`<div class="detail-panel"><button class="dp-close" onclick="document.getElementById('detail-area').innerHTML=''">&#215;</button><div class="dp-gsl">GSL: ${e(r.gsl)}</div><div class="dp-sl">${e(r.sl)}</div>${qa?`<div class="dp-section"><div class="dp-section-label">Bloco A — Técnico</div>${qa}</div>`:''}${qb?`<div class="dp-section"><div class="dp-section-label">Bloco B — Comportamental</div>${qb}</div>`:''}<div class="dp-section"><div class="dp-section-label">Síntese</div><div class="dp-verdict ${vc}">${vt}</div>${r.verdictJust?`<div style="font-size:13px;color:var(--fc-black);line-height:1.5;margin-top:6px">${e(r.verdictJust)}</div>`:''}</div><div style="margin-top:14px"><button class="btn-secondary" style="font-size:13px;padding:8px 14px" onclick="editRec('${r.id}')">Editar</button></div></div>`;
+  d.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function del(id){let recs=lr().filter(r=>r.id!==id);sr(recs);toast('Avaliação removida');renderList();}
+
+function editRec(id){
+  const r=lr().find(x=>x.id===id);if(!r)return;
+  editingId=r.id;
+  document.getElementById('gsl-name').value=r.gsl;
+  document.getElementById('sl-name').value=r.sl;
+  document.getElementById('verdict-just').value=r.verdictJust||'';
+  ['a1','a2','a3','a4','a5','a6','a7'].forEach(k=>{const el=document.getElementById('q_'+k);if(el)el.value=r.qa[k]||'';});
+  ['b1','b2','b3','b4','b5','b6'].forEach(k=>{const el=document.getElementById('q_'+k);if(el)el.value=r.qb[k]||'';});
+  if(r.verdict){selectedVerdict=r.verdict;const opts=document.querySelectorAll('.verdict-opt');const m={dev:0,inc:1,des:2};if(m[r.verdict]!==undefined)opts[m[r.verdict]].classList.add('sel-'+r.verdict);}
+  showPanel('form');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderSummary(){
+  const recs=lr();const el=document.getElementById('summary-content');
+  if(!recs.length){el.innerHTML='<div class="list-empty"><b style="font-size:15px">Nenhuma avaliação ainda</b><p>As avaliações aparecerão aqui conforme forem salvas.</p></div>';return;}
+  const total=recs.length,dv=recs.filter(r=>r.verdict==='dev').length,iv=recs.filter(r=>r.verdict==='inc').length,dsv=recs.filter(r=>r.verdict==='des').length,pn=recs.filter(r=>!r.verdict).length;
+  const bySL={};
+  recs.forEach(r=>{if(!bySL[r.sl])bySL[r.sl]={sl:r.sl,gsls:[],vv:[]};bySL[r.sl].gsls.push(r.gsl);bySL[r.sl].vv.push(r.verdict);});
+  let rows='';
+  Object.values(bySL).forEach(s=>{
+    const d=s.vv.filter(v=>v==='dev').length,i=s.vv.filter(v=>v==='inc').length,ds=s.vv.filter(v=>v==='des').length,p=s.vv.filter(v=>!v).length;
+    rows+=`<div style="border:1px solid var(--fc-gl);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#fff"><div style="font-size:15px;font-weight:700;color:var(--fc-black);margin-bottom:6px">${e(s.sl)}</div><div style="font-size:12px;color:var(--fc-gray);margin-bottom:8px">Avaliado por: ${s.gsls.map(e).join(', ')}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${d?`<span style="background:#F4FBE8;color:#3A7A0A;border:1px solid #62BF1B;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700">${d} × Desenvolver</span>`:''}${i?`<span style="background:#FFFBEB;color:#92610A;border:1px solid #F59E0B;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700">${i} × Incerto</span>`:''}${ds?`<span style="background:#FEF2F4;color:#B80D29;border:1px solid #CF1030;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700">${ds} × Desvincular</span>`:''}${p?`<span style="background:#F5F5F5;color:#636363;border:1px solid #E6E7E8;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700">${p} × Pendente</span>`:''}</div></div>`;
+  });
+  el.innerHTML=`<div class="summary-counts"><div class="sc"><div class="sc-n">${total}</div><div class="sc-l">Total</div></div><div class="sc dev"><div class="sc-n">${dv}</div><div class="sc-l">Desenvolver</div></div><div class="sc inc"><div class="sc-n">${iv}</div><div class="sc-l">Incerto</div></div><div class="sc des"><div class="sc-n">${dsv}</div><div class="sc-l">Desvincular</div></div></div><div style="font-size:14px;font-weight:700;color:var(--fc-black);margin-bottom:10px">Por Squad Leader</div>${rows}${pn?`<p style="font-size:12px;color:var(--fc-gray);margin-top:8px">${pn} avaliação${pn>1?'s':''} sem veredicto preenchido.</p>`:''}`;
+}
+
+function exportJSON(){
+  const recs=lr();
+  if(!recs.length){toast('Nenhuma avaliação para exportar');return;}
+  const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),source:'FCx Labs - Avaliacao SL v3',records:recs},null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='avaliacoes_sl_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();URL.revokeObjectURL(a.href);
+  toast('Exportado: '+recs.length+' avaliação'+( recs.length>1?'s':''));
+}
+
+function importJSON(input){
+  const file=input.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onload=function(ev){
+    try{
+      const data=JSON.parse(ev.target.result);
+      const incoming=data.records||data;
+      if(!Array.isArray(incoming))throw new Error();
+      const existing=lr();
+      const ids=new Set(existing.map(r=>r.id));
+      const novo=incoming.filter(r=>!ids.has(r.id));
+      sr([...existing,...novo]);
+      badge(existing.length+novo.length);
+      const st=document.getElementById('import-status');
+      st.textContent=novo.length+' nova'+( novo.length!==1?'s':'')+' importada'+( novo.length!==1?'s':'')+(incoming.length-novo.length>0?' ('+(incoming.length-novo.length)+' já existiam)':'');
+      st.style.display='inline';
+      toast('Importadas '+novo.length+' avaliação'+( novo.length!==1?'s':''));
+      setTimeout(()=>{st.style.display='none';},5000);
+    }catch(err){toast('Erro: arquivo inválido');}
+    input.value='';
+  };
+  rd.readAsText(file);
+}
+
+function e(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+function generatePDF(){
+  const recs=lr();
+  if(!recs.length){toast('Nenhuma avaliação para gerar relatório');return;}
+  const bySL={};
+  recs.forEach(r=>{if(!bySL[r.sl])bySL[r.sl]=[];bySL[r.sl].push(r);});
+
+  let sections='';
+  Object.values(bySL).forEach(arr=>{
+    const sl=arr[0].sl;
+    const dv=arr.filter(r=>r.verdict==='dev').length;
+    const iv=arr.filter(r=>r.verdict==='inc').length;
+    const dsv=arr.filter(r=>r.verdict==='des').length;
+    const pv=arr.filter(r=>!r.verdict).length;
+
+    let pills=`${dv?`<span style="background:#F4FBE8;color:#3A7A0A;border:1px solid #62BF1B;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;margin-right:6px">${dv} × Desenvolver</span>`:''}${iv?`<span style="background:#FFFBEB;color:#92610A;border:1px solid #F59E0B;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;margin-right:6px">${iv} × Incerto</span>`:''}${dsv?`<span style="background:#FEF2F4;color:#B80D29;border:1px solid #CF1030;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700;margin-right:6px">${dsv} × Desvincular</span>`:''}${pv?`<span style="background:#F5F5F5;color:#636363;border:1px solid #E6E7E8;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700">${pv} × Pendente</span>`:''}`;
+
+    let cards='';
+    arr.forEach(r=>{
+      const v=r.verdict;
+      let qaR='',qbR='';
+      ['a1','a2','a3','a4','a5','a6','a7'].forEach((k,i)=>{if(r.qa[k])qaR+=`<tr><td style="padding:5px 8px;font-size:11px;color:#636363;border-bottom:1px solid #f0f0f0;width:38%;vertical-align:top">${QAL[i]}</td><td style="padding:5px 8px;font-size:12px;color:#272525;border-bottom:1px solid #f0f0f0">${e(r.qa[k])}</td></tr>`;});
+      ['b1','b2','b3','b4','b5','b6'].forEach((k,i)=>{if(r.qb[k])qbR+=`<tr><td style="padding:5px 8px;font-size:11px;color:#636363;border-bottom:1px solid #f0f0f0;width:38%;vertical-align:top">${QBL[i]}</td><td style="padding:5px 8px;font-size:12px;color:#272525;border-bottom:1px solid #f0f0f0">${e(r.qb[k])}</td></tr>`;});
+      cards+=`<div style="margin-top:12px;border:1px solid ${v?VBR[v]:'#E6E7E8'};border-radius:8px;overflow:hidden;page-break-inside:avoid">
+        <div style="background:${v?VBG[v]:'#FAFAFA'};padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid ${v?VBR[v]:'#E6E7E8'}">
+          <div style="font-size:13px;font-weight:700;color:#272525">GSL: ${e(r.gsl)}</div>
+          <span style="background:${v?VBG[v]:'#F5F5F5'};color:${v?VTXT[v]:'#636363'};border:1px solid ${v?VBR[v]:'#E6E7E8'};border-radius:20px;padding:3px 12px;font-size:12px;font-weight:700">${v?VT[v]:'Pendente'}</span>
+        </div>
+        ${qaR?`<div style="padding:8px 14px 4px"><div style="font-size:10px;font-weight:700;color:#CF1030;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Bloco A — Técnico</div><table style="width:100%;border-collapse:collapse">${qaR}</table></div>`:''}
+        ${qbR?`<div style="padding:8px 14px 4px"><div style="font-size:10px;font-weight:700;color:#CF1030;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;margin-top:6px">Bloco B — Comportamental</div><table style="width:100%;border-collapse:collapse">${qbR}</table></div>`:''}
+        ${r.verdictJust?`<div style="padding:10px 14px;background:#FAFAFA;margin-top:6px;border-top:1px solid #E6E7E8"><div style="font-size:10px;font-weight:700;color:#636363;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Justificativa</div><div style="font-size:12px;color:#272525;line-height:1.5">${e(r.verdictJust)}</div></div>`:''}
+      </div>`;
+    });
+
+    sections+=`<div style="margin-bottom:32px;page-break-inside:avoid">
+      <div style="border-bottom:2px solid #CF1030;padding-bottom:10px;margin-bottom:12px">
+        <div style="font-size:19px;font-weight:800;color:#272525">${e(sl)}</div>
+        <div style="margin-top:6px">${pills}</div>
+      </div>
+      ${cards}
+    </div>`;
+  });
+
+  const now=new Date().toLocaleString('pt-BR');
+  const total=recs.length,dv=recs.filter(r=>r.verdict==='dev').length,iv=recs.filter(r=>r.verdict==='inc').length,dsv=recs.filter(r=>r.verdict==='des').length;
+
+  const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">
+  <title>Relatorio SL - FCx Labs</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,'Helvetica Neue',sans-serif;color:#272525;background:#fff;padding:32px;font-size:14px}
+    @page{margin:18mm 15mm}
+    @media print{
+      body{padding:0}
+      .no-print{display:none!important}
+      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    }
+  </style></head><body>
+  <div style="border-bottom:3px solid #CF1030;padding-bottom:14px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-size:22px;font-weight:800;color:#272525">Relatório de Avaliação de Squad Leaders</div>
+      <div style="font-size:13px;color:#636363;margin-top:4px">Fase 1 — Percepção individual dos Group Squad Leaders · FCx Labs</div>
+    </div>
+    <div style="text-align:right;font-size:12px;color:#636363;line-height:1.5">
+      <div>Gerado em ${now}</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px">
+    <div style="background:#FAFAFA;border:1px solid #E6E7E8;border-radius:8px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#272525">${total}</div><div style="font-size:11px;color:#636363;font-weight:700;text-transform:uppercase">Total</div></div>
+    <div style="background:#F4FBE8;border:1px solid #62BF1B;border-radius:8px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#3A7A0A">${dv}</div><div style="font-size:11px;color:#3A7A0A;font-weight:700;text-transform:uppercase">Desenvolver</div></div>
+    <div style="background:#FFFBEB;border:1px solid #F59E0B;border-radius:8px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#92610A">${iv}</div><div style="font-size:11px;color:#92610A;font-weight:700;text-transform:uppercase">Incerto</div></div>
+    <div style="background:#FEF2F4;border:1px solid #CF1030;border-radius:8px;padding:12px;text-align:center"><div style="font-size:26px;font-weight:800;color:#B80D29">${dsv}</div><div style="font-size:11px;color:#B80D29;font-weight:700;text-transform:uppercase">Desvincular</div></div>
+  </div>
+  ${sections}
+  <div class="no-print" style="margin-top:32px;text-align:center;padding:20px 0">
+    <p style="font-size:13px;color:#636363;margin-bottom:12px">No diálogo de impressão, selecione <strong>Salvar como PDF</strong> como destino.</p>
+    <button onclick="window.print()" style="padding:12px 32px;background:#CF1030;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:700;cursor:pointer">Imprimir / Salvar como PDF</button>
+  </div>
+  <script>setTimeout(function(){window.print();},400);<\/script>
+  </body></html>`;
+
+  const w=window.open('','_blank');
+  if(w){w.document.write(html);w.document.close();}
+  else toast('Permita pop-ups para gerar o PDF');
+}
+
+badge(lr().length);
+</script>
+</body>
+</html>
